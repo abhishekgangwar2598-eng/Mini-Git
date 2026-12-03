@@ -1,30 +1,58 @@
-#include<iostream>
-#include<string>
-#include "CAS.h"
-#include "DAG.h"
-#include "SHA.h"
-#include<vector>
-#include<fstream>
-#include<algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
 
+#include "object.hpp"
 
-int main(){
-    string s;
-    cin >> s;
-    vector<string> commands = {"git init","git hash-objects","git cat-file","git add","git write-tree","git commit","git commit-tree","git log","git branch","git checkout","git diff","git merge","git status"};
-    bool commandcheck = false;
-    int index =-1;
-    for(int i=0;i<commands.size();i++){
-        for(int j = 0;j<commands[i].size();j++){
-            if(s[j] == commands[i][j]){
-            commandcheck = true;
-         index = i;
-        }
-    }
-}
-    if(!commandcheck){
-        cout << "Command Not found: Check the command and then run it " << endl;
-        return -1;
-    }
+namespace fs = std::filesystem;
+using namespace minigit;
+
+static int cmd_init() {
+    fs::create_directories(".minigit/objects");
+    fs::create_directories(".minigit/refs/heads");
+    std::ofstream(".minigit/HEAD") << "ref: refs/heads/main\n";
+    std::cout << "Initialized empty MiniGit repository in "
+              << fs::absolute(".minigit").string() << "\n";
+    return 0;
 }
 
+static int cmd_hash_object(int argc, char** argv) {
+    bool write = false;
+    std::string path;
+    for (int i = 2; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a == "-w") write = true;
+        else path = a;
+    }
+    if (path.empty()) { std::cerr << "usage: minigit hash-object [-w] <file>\n"; return 1; }
+    std::string content = read_file(path);
+    std::cout << (write ? write_object("blob", content) : hash_object("blob", content)) << "\n";
+    return 0;
+}
+
+static int cmd_cat_file(int argc, char** argv) {
+    if (argc != 4) { std::cerr << "usage: minigit cat-file (-t|-s|-p) <hash>\n"; return 1; }
+    std::string flag = argv[2];
+    Object o = read_object(argv[3]);
+    if (flag == "-t") std::cout << o.type << "\n";
+    else if (flag == "-s") std::cout << o.content.size() << "\n";
+    else if (flag == "-p") std::cout << o.content;  // trees/commits get pretty-printing later
+    else { std::cerr << "unknown flag " << flag << "\n"; return 1; }
+    return 0;
+}
+
+int main(int argc, char** argv) {
+    if (argc < 2) { std::cerr << "usage: minigit <command> [args]\n"; return 1; }
+    std::string cmd = argv[1];
+    try {
+        if (cmd == "init") return cmd_init();
+        if (cmd == "hash-object") return cmd_hash_object(argc, argv);
+        if (cmd == "cat-file") return cmd_cat_file(argc, argv);
+        std::cerr << "minigit: unknown command '" << cmd << "'\n";
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "error: " << e.what() << "\n";
+        return 1;
+    }
+}
