@@ -6,7 +6,7 @@
 #include<sstream>
 #include<stdexcept>
 
-#include "sha1.hpp"
+#include "sha1.cpp"
 
 namespace fs = std::filesystem;
 
