@@ -1,5 +1,3 @@
-#!/usr/bin/env bash
-# Hash-parity test: minigit vs real git. Usage: tests/parity.sh /path/to/minigit
 set -euo pipefail
 BIN=$(realpath "$1")
 T=$(mktemp -d); cd "$T"
