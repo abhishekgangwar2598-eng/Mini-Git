@@ -19,4 +19,5 @@ Object read_object(const std::string& hex);
 
 std::string read_file(const std::string& path);
 
+std::string write_tree(const std::string& dir);
 }

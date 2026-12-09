@@ -5,7 +5,7 @@
 #include<fstream>
 #include<sstream>
 #include<stdexcept>
-
+#include<map>
 #include "sha1.cpp"
 
 namespace fs = std::filesystem;
@@ -86,5 +86,32 @@ Object read_object(const std::string& hex) {
         throw std::runtime_error("corrupt object header");
     return{raw.substr(0,sp),raw.substr(nul + 1)};
 }
+static std::string hex_to_raw(const std::string &hex){
+    std::string raw;
+    for(size_t i =0;i<hex.size();i +=2){
+        raw.push_back(static_cast<char>(std::stoi(hex.substr(1,2),nullptr,16)));
+    }
+    return raw;
+}   
+std::string write_tree(const std::string &dir){
+    std::map<std::string,std::string> entries; 
 
+    for(const auto &e: fs::directory_iterator(dir)){
+        std::string name = e.path().filename().string();
+        if(name== ".minigit" || name ==".git")continue;
+
+        if(e.is_directory()){
+            std::string hex = write_tree(e.path().string());
+            entries[name+'/'] = "40000 " + name + '\0' + hex_to_raw(hex);
+        }
+        else if(e.is_regular_file()){
+            std::string hex = write_object("blob",read_file(e.path().string()));
+            bool exec = (e.status().permissions() & fs::perms::owner_exec)!= fs::perms::none;
+            entries[name] = std::string(exec ? "100755 " : "100644 ") + name + '\0' + hex_to_raw(hex);
+        }
+    }
+    std::string content ;
+    for(const auto &kv : entries)content += kv.second;
+    return write_object("tree",content);
+}
 }
