@@ -12,11 +12,11 @@ namespace fs = std::filesystem;
 
 namespace minigit{
 
-static std::string with_header(const std::string& type, const std::string& content){
+static std::string with_header(const std::string& type, const std::string& content) {
     return type + " " + std::to_string(content.size()) + '\0' + content;
 }
 
-std::string read_file(const std::string& path){
+std::string read_file(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     if (!in) throw std::runtime_error("cannot open " + path);
     std::ostringstream ss;
