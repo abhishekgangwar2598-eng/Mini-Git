@@ -90,7 +90,7 @@ Object read_object(const std::string& hex) {
 static std::string hex_to_raw(const std::string &hex){
     std::string raw;
     for(size_t i =0;i<hex.size();i +=2){
-        raw.push_back(static_cast<char>(std::stoi(hex.substr(1,2),nullptr,16)));
+        raw.push_back(static_cast<char>(std::stoi(hex.substr(i,2),nullptr,16)));
     }
     return raw;
 }   
