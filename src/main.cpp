@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 
-#include "object.cpp"
+#include "object.hpp"
 
 namespace fs = std::filesystem;
 using namespace minigit;
@@ -13,37 +13,46 @@ static int cmd_init() {
     fs::create_directories(".minigit/refs/heads");
     std::ofstream(".minigit/HEAD") << "ref: refs/heads/main\n";
     std::cout << "Initialized empty MiniGit repository in "
-              << fs::absolute(".minigit").string() << "\n";
+    << fs::absolute(".minigit").string() << "\n";
     return 0;
 }
 
 static int cmd_hash_object(int argc, char** argv) {
     bool write = false;
     std::string path;
-    for (int i = 2; i < argc; ++i) {
+    for (int i=2;i<argc;i++){
         std::string a = argv[i];
         if (a == "-w") write = true;
         else path = a;
     }
-    if (path.empty()) { std::cerr << "usage: minigit hash-object [-w] <file>\n"; return 1; }
+    if (path.empty()){
+        std::cerr << "usage: minigit hash-object [-w] <file>\n";
+        return 1;
+    }
     std::string content = read_file(path);
-    std::cout << (write ? write_object("blob", content) : hash_object("blob", content)) << "\n";
+    std::cout << (write ? write_object("blob",content) : hash_object("blob",content)) << "\n";
     return 0;
 }
 
 static int cmd_cat_file(int argc, char** argv) {
-    if (argc != 4) { std::cerr << "usage: minigit cat-file (-t|-s|-p) <hash>\n"; return 1; }
+    if (argc != 4){
+        std::cerr << "usage: minigit cat-file (-t|-s|-p) <hash>\n";
+        return 1;
+    }
     std::string flag = argv[2];
     Object o = read_object(argv[3]);
-    if (flag == "-t") std::cout << o.type << "\n";
-    else if (flag == "-s") std::cout << o.content.size() << "\n";
-    else if (flag == "-p") std::cout << o.content;  // trees/commits get pretty-printing later
-    else { std::cerr << "unknown flag " << flag << "\n"; return 1; }
+    if(flag == "-t") std::cout << o.type << "\n";
+    else if(flag == "-s") std::cout << o.content.size() << "\n";
+    else if(flag == "-p") std::cout << o.content;  // trees/commits get pretty-printing later
+    else{
+        std::cerr << "unknown flag " << flag << "\n";
+        return 1;
+    }
     return 0;
 }
 static int cmd_write_tree(){
     std::cout << write_tree(".") <<"\n";
-    return 0; 
+    return 0;
 }
 int main(int argc, char** argv) {
     if (argc < 2) { std::cerr << "usage: minigit <command> [args]\n"; return 1; }
@@ -55,7 +64,7 @@ int main(int argc, char** argv) {
         if (cmd == "cat-file") return cmd_cat_file(argc, argv);
         std::cerr << "minigit: unknown command '" << cmd << "'\n";
         return 1;
-    } catch (const std::exception& e) {
+    }catch(const std::exception& e){
         std::cerr << "error: " << e.what() << "\n";
         return 1;
     }

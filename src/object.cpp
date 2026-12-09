@@ -10,13 +10,13 @@
 
 namespace fs = std::filesystem;
 
-namespace minigit {
+namespace minigit{
 
-static std::string with_header(const std::string& type, const std::string& content) {
+static std::string with_header(const std::string& type, const std::string& content){
     return type + " " + std::to_string(content.size()) + '\0' + content;
 }
 
-std::string read_file(const std::string& path) {
+std::string read_file(const std::string& path){
     std::ifstream in(path, std::ios::binary);
     if (!in) throw std::runtime_error("cannot open " + path);
     std::ostringstream ss;
@@ -24,14 +24,15 @@ std::string read_file(const std::string& path) {
     return ss.str();
 }
 
-std::string hash_object(const std::string& type, const std::string& content) {
+std::string hash_object(const std::string& type, const std::string& content){
     return to_hex(sha1(with_header(type, content)));
 }
 
-static std::string deflate_str(const std::string& in) {
+static std::string deflate_str(const std::string& in){
     uLongf bound = compressBound(in.size());
     std::string out(bound,'\0');
-    if(compress(reinterpret_cast<Bytef*>(&out[0]),&bound,reinterpret_cast<const Bytef*>(in.data()),in.size()) != Z_OK)
+    if(compress(reinterpret_cast<Bytef*>(&out[0]),&bound,
+    reinterpret_cast<const Bytef*>(in.data()),in.size()) != Z_OK)
     throw std::runtime_error("zlib compress failed");
     out.resize(bound);
     return out;
@@ -45,7 +46,7 @@ static std::string inflate_str(const std::string& in) {
     std::string out;
     char buf[8192];
     int ret;
-    do {
+    do{
         zs.next_out = reinterpret_cast<Bytef*>(buf);
         zs.avail_out = sizeof(buf);
         ret = inflate(&zs,Z_NO_FLUSH);
@@ -54,12 +55,12 @@ static std::string inflate_str(const std::string& in) {
             throw std::runtime_error("zlib inflate failed");
         }
         out.append(buf,sizeof(buf)-zs.avail_out);
-    } while (ret != Z_STREAM_END);
+    }while(ret != Z_STREAM_END);
     inflateEnd(&zs);
     return out;
 }
 
-static fs::path object_path(const std::string& hex) {
+static fs::path object_path(const std::string& hex){
     return fs::path(".minigit") / "objects" / hex.substr(0, 2) / hex.substr(2);
 }
 
