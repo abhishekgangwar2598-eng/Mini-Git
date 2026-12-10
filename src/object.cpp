@@ -124,10 +124,20 @@ static std::string signature(const std::string& who){
     };
     std::string name  = env("GIT_" + who + "_NAME",  "MiniGit User");
     std::string email = env("GIT_" + who + "_EMAIL", "user@minigit");
-    std::string date  = env("GIT_" + who + "_DATE",  std::to_string(std::time(nullptr)) + " +0000");
+    std::string date  = env("GIT_" + who + "_DATE",std::to_string(std::time(nullptr)) + " +0000");
     return name + " <" + email + "> " + date;
 }
 
-
+std::string write_commit(const std::string& tree,
+                        const std::vector<std::string>& parents,
+                        const std::string& message){
+    std::string content = "tree " + tree + "\n";
+    for (const auto& p : parents) content += "parent " + p + "\n";
+    content += "author " + signature("AUTHOR") + "\n";
+    content += "committer " + signature("COMMITTER") + "\n";
+    content += "\n" + message;
+    if(message.empty() || message.back() != '\n') content += "\n";
+    return write_object("commit", content);
+}
 
 }

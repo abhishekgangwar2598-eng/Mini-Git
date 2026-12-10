@@ -16,7 +16,6 @@ static int cmd_init() {
     << fs::absolute(".minigit").string() << "\n";
     return 0;
 }
-
 static int cmd_hash_object(int argc, char** argv) {
     bool write = false;
     std::string path;
