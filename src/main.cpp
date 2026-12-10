@@ -76,7 +76,7 @@ int main(int argc,char** argv){
         if(cmd == "hash-object") return cmd_hash_object(argc, argv);
         if(cmd == "write-tree") return cmd_write_tree();
         if(cmd == "cat-file") return cmd_cat_file(argc, argv);
-        if(cmd == "write-commit") return cmd_commit_tree(argc,argv);
+        if(cmd == "commit-tree") return cmd_commit_tree(argc,argv);
         std::cerr << "minigit: unknown command '" << cmd << "'\n";
         return 1;
     }catch(const std::exception& e){
