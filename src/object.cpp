@@ -1,6 +1,7 @@
 #include "object.hpp"
 #include<zlib.h>
-
+#include<cstdlib>
+#include<ctime>
 #include<filesystem>
 #include<fstream>
 #include<sstream>
@@ -114,5 +115,19 @@ std::string write_tree(const std::string &dir){
     std::string content ;
     for(const auto &kv : entries)content += kv.second;
     return write_object("tree",content);
+    }
+
+static std::string signature(const std::string& who){
+    auto env = [](const std::string& k,const std::string& def){
+        const char* v = std::getenv(k.c_str());
+        return v ? std::string(v) : def;
+    };
+    std::string name  = env("GIT_" + who + "_NAME",  "MiniGit User");
+    std::string email = env("GIT_" + who + "_EMAIL", "user@minigit");
+    std::string date  = env("GIT_" + who + "_DATE",  std::to_string(std::time(nullptr)) + " +0000");
+    return name + " <" + email + "> " + date;
 }
+
+
+
 }

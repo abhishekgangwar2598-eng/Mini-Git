@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-
+#include<vector>
 namespace minigit {
 
 struct Object {
@@ -18,6 +18,9 @@ std::string write_object(const std::string& type, const std::string& content);
 Object read_object(const std::string& hex);
 
 std::string read_file(const std::string& path);
+
+// Build and store a commit object. Returns its hex hash.
+std::string write_commit(const std::string& tree,const std::vector<std::string>& parents,const std::string& message);
 
 std::string write_tree(const std::string& dir);
 }
